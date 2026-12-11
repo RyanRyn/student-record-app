@@ -1,0 +1,48 @@
+{{> header}}
+<div class="container pt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/students">Students</a></li>
+            <li class="breadcrumb-item active" aria-current="page">#{{student.id}}</li>
+        </ol>
+    </nav>
+    {{> flash}}
+    {{#student}}
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="avatar me-3" aria-hidden="true"><i class="bi bi-person-fill"></i></div>
+                        <div>
+                            <h1 class="h4 mb-0">{{name}}</h1>
+                            <span class="text-body-secondary small">Student ID #{{id}}</span>
+                        </div>
+                    </div>
+                    <dl class="row detail-list mb-0">
+                        <dt class="col-sm-3"><i class="bi bi-envelope me-2" aria-hidden="true"></i>Email</dt>
+                        <dd class="col-sm-9 text-break"><a href="mailto:{{email}}">{{email}}</a></dd>
+                        <dt class="col-sm-3"><i class="bi bi-telephone me-2" aria-hidden="true"></i>Phone</dt>
+                        <dd class="col-sm-9">{{phone}}</dd>
+                        <dt class="col-sm-3"><i class="bi bi-house me-2" aria-hidden="true"></i>Address</dt>
+                        <dd class="col-sm-9">{{address}}</dd>
+                        <dt class="col-sm-3"><i class="bi bi-buildings me-2" aria-hidden="true"></i>City</dt>
+                        <dd class="col-sm-9">{{city}}</dd>
+                        <dt class="col-sm-3"><i class="bi bi-geo-alt me-2" aria-hidden="true"></i>State</dt>
+                        <dd class="col-sm-9">{{state}}</dd>
+                    </dl>
+                </div>
+                <div class="card-footer bg-white d-flex flex-wrap gap-2 py-3">
+                    <a class="btn btn-univ" href="/students/{{id}}/edit"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</a>
+                    <a class="btn btn-outline-secondary" href="/students"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to list</a>
+                    <a class="btn btn-outline-danger ms-auto" href="/students/{{id}}/delete"
+                       data-delete-id="{{id}}" data-delete-name="{{name}}" data-delete-email="{{email}}"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{/student}}
+</div>
+{{> delete-modal}}
+{{> footer}}

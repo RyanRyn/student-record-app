@@ -1,0 +1,76 @@
+{{> header}}
+<div class="container pt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h1 class="h3 mb-0">System information</h1>
+            <p class="text-body-secondary small mb-0">Refresh this page to see the load balancer send requests to different instances and Availability Zones.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary btn-sm" href="/health" target="_blank" rel="noopener"><i class="bi bi-heart-pulse me-1" aria-hidden="true"></i>/health</a>
+            <a class="btn btn-outline-secondary btn-sm" href="/health/db" target="_blank" rel="noopener"><i class="bi bi-database-check me-1" aria-hidden="true"></i>/health/db</a>
+            <a class="btn btn-univ btn-sm" href="/system"><i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Refresh</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white"><h2 class="h6 mb-0"><i class="bi bi-cpu me-2 text-primary" aria-hidden="true"></i>Web server (Amazon EC2)</h2></div>
+                <div class="card-body">
+                    <dl class="row mb-0 small sys-list">
+                        <dt class="col-5">Instance ID</dt><dd class="col-7 font-monospace">{{info.instanceId}}</dd>
+                        <dt class="col-5">Availability Zone</dt><dd class="col-7"><span class="badge text-bg-primary">{{info.az}}</span></dd>
+                        <dt class="col-5">Instance type</dt><dd class="col-7">{{info.instanceType}}</dd>
+                        <dt class="col-5">Private IPv4</dt><dd class="col-7 font-monospace">{{info.privateIp}}</dd>
+                        <dt class="col-5">Metadata source</dt><dd class="col-7">{{#onEc2}}EC2 Instance Metadata Service v2{{/onEc2}}{{^onEc2}}Not running on EC2 (local){{/onEc2}}</dd>
+                        <dt class="col-5">Application</dt><dd class="col-7">v{{appVersion}} · Node.js {{nodeVersion}} · {{env}}</dd>
+                        <dt class="col-5">Worker processes</dt><dd class="col-7">{{workers}} (this page: pid {{pid}})</dd>
+                        <dt class="col-5">Worker uptime</dt><dd class="col-7">{{uptime}}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white"><h2 class="h6 mb-0"><i class="bi bi-diagram-3 me-2 text-primary" aria-hidden="true"></i>This request</h2></div>
+                <div class="card-body">
+                    {{#request}}
+                    <dl class="row mb-0 small sys-list">
+                        <dt class="col-5">Via load balancer</dt><dd class="col-7">{{#viaLoadBalancer}}<span class="badge text-bg-success">Yes (ALB)</span>{{/viaLoadBalancer}}{{^viaLoadBalancer}}<span class="badge text-bg-secondary">No - direct</span>{{/viaLoadBalancer}}</dd>
+                        <dt class="col-5">Client IP</dt><dd class="col-7 font-monospace">{{clientIp}}</dd>
+                        <dt class="col-5">X-Forwarded-For</dt><dd class="col-7 font-monospace text-break">{{forwardedFor}}</dd>
+                        <dt class="col-5">X-Forwarded-Proto</dt><dd class="col-7 font-monospace">{{forwardedProto}}</dd>
+                        <dt class="col-5">X-Amzn-Trace-Id</dt><dd class="col-7 font-monospace text-break">{{amznTraceId}}</dd>
+                    </dl>
+                    {{/request}}
+                </div>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white"><h2 class="h6 mb-0"><i class="bi bi-database me-2 text-primary" aria-hidden="true"></i>Database (Amazon RDS for MySQL)</h2></div>
+                <div class="card-body">
+                    <dl class="row mb-0 small sys-list">
+                        <dt class="col-sm-3">Credentials source</dt><dd class="col-sm-9">{{configSource}} <span class="text-body-secondary">(no credentials are stored in the code)</span></dd>
+                        {{#db}}
+                        <dt class="col-sm-3">Endpoint</dt><dd class="col-sm-9 font-monospace text-break">{{host}}</dd>
+                        <dt class="col-sm-3">Database / user</dt><dd class="col-sm-9">{{database}} / {{user}}</dd>
+                        <dt class="col-sm-3">Connection pool</dt><dd class="col-sm-9">{{poolSize}} per worker &times; {{workers}} worker(s) = up to {{instancePool}} connections per instance</dd>
+                        {{/db}}
+                        {{#dbReachable}}
+                        <dt class="col-sm-3">Round-trip latency</dt><dd class="col-sm-9">{{dbLatency}} ms</dd>
+                        {{#tls}}
+                        <dt class="col-sm-3">Encryption in transit</dt>
+                        <dd class="col-sm-9">{{#enabled}}<span class="badge text-bg-success"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>TLS</span> {{version}} · <span class="font-monospace">{{cipher}}</span>{{/enabled}}{{^enabled}}<span class="badge text-bg-warning">Not encrypted</span>{{/enabled}}</dd>
+                        {{/tls}}
+                        {{/dbReachable}}
+                        {{#dbProblem}}<dt class="col-sm-3">Status</dt><dd class="col-sm-9 text-danger">Unreachable: {{dbProblem}}</dd>{{/dbProblem}}
+                        {{#dbError}}<dt class="col-sm-3">Configuration error</dt><dd class="col-sm-9 text-danger font-monospace">{{dbError}}</dd>{{/dbError}}
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="small text-body-secondary mt-3 mb-0"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Diagnostic page for the proof of concept. Disable it in production by setting APP_SHOW_SYSTEM_INFO=false.</p>
+</div>
+{{> footer}}

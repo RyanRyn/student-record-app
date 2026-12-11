@@ -1,0 +1,12 @@
+{{> header}}
+<div class="container py-5 text-center">
+    <i class="bi {{#icon}}{{icon}}{{/icon}}{{^icon}}bi-exclamation-octagon{{/icon}} display-3 text-danger" aria-hidden="true"></i>
+    <h1 class="h3 mt-3">{{pageTitle}} ({{status}})</h1>
+    <p class="text-body-secondary">{{message}}</p>
+    {{#detail}}<p class="small font-monospace text-body-secondary">{{detail}}</p>{{/detail}}
+    <div class="d-flex justify-content-center gap-2">
+        <a class="btn btn-univ" href="/"><i class="bi bi-house me-1" aria-hidden="true"></i>Dashboard</a>
+        <a class="btn btn-outline-secondary" href="/students">Student list</a>
+    </div>
+</div>
+{{> footer}}

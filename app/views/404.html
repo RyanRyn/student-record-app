@@ -1,0 +1,11 @@
+{{> header}}
+<div class="container py-5 text-center">
+    <i class="bi bi-signpost-split display-3 text-body-tertiary" aria-hidden="true"></i>
+    <h1 class="h3 mt-3">Page not found (404)</h1>
+    <p class="text-body-secondary">{{#message}}{{message}}{{/message}}{{^message}}Sorry, we couldn't find the page you were looking for.{{/message}}</p>
+    <div class="d-flex justify-content-center gap-2">
+        <a class="btn btn-univ" href="/students"><i class="bi bi-people-fill me-1" aria-hidden="true"></i>Student list</a>
+        <a class="btn btn-outline-secondary" href="/">Dashboard</a>
+    </div>
+</div>
+{{> footer}}

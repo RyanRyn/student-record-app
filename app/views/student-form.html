@@ -1,0 +1,96 @@
+{{> header}}
+<div class="container pt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/students">Students</a></li>
+            {{#isEdit}}<li class="breadcrumb-item"><a href="/students/{{student.id}}">#{{student.id}}</a></li>{{/isEdit}}
+            <li class="breadcrumb-item active" aria-current="page">{{#isEdit}}Edit{{/isEdit}}{{^isEdit}}Add student{{/isEdit}}</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h1 class="h4 mb-0">
+                        {{#isEdit}}<i class="bi bi-pencil-square me-2 text-primary" aria-hidden="true"></i>Edit student <span class="text-body-secondary">#{{student.id}}</span>{{/isEdit}}
+                        {{^isEdit}}<i class="bi bi-person-plus-fill me-2 text-primary" aria-hidden="true"></i>Add a new student{{/isEdit}}
+                    </h1>
+                </div>
+                <div class="card-body">
+                    {{#hasErrors}}
+                    <div class="alert alert-danger" role="alert" tabindex="-1" data-error-summary>
+                        <h2 class="h6 alert-heading mb-2"><i class="bi bi-x-octagon-fill me-1" aria-hidden="true"></i>Please correct the {{errorCount}} highlighted field(s):</h2>
+                        <ul class="mb-0 small">{{#errorList}}<li>{{.}}</li>{{/errorList}}</ul>
+                    </div>
+                    {{/hasErrors}}
+                    <p class="small text-body-secondary">Fields marked <span class="text-danger">*</span> are required.</p>
+
+                    <form method="post" action="{{action}}" class="needs-validation" novalidate data-student-form>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="name" class="form-label">Full name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control{{#errors.name}} is-invalid{{/errors.name}}" id="name" name="name"
+                                       value="{{student.name}}" required minlength="2" maxlength="100" autocomplete="name"
+                                       pattern="[\p{L}\p{M}][\p{L}\p{M}\s.,'’\-\/@\(\)]*" aria-describedby="nameHelp nameError">
+                                <div id="nameHelp" class="form-text">As written on the student's identity document, e.g. Siti Nurhaliza binti Ahmad.</div>
+                                <div id="nameError" class="invalid-feedback">{{#errors.name}}{{errors.name}}{{/errors.name}}{{^errors.name}}Enter the full name (2–100 letters).{{/errors.name}}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email address <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control{{#errors.email}} is-invalid{{/errors.email}}" id="email" name="email"
+                                       value="{{student.email}}" required maxlength="255" autocomplete="email" aria-describedby="emailError">
+                                <div id="emailError" class="invalid-feedback">{{#errors.email}}{{errors.email}}{{/errors.email}}{{^errors.email}}Enter a valid email address, e.g. name@example.com.{{/errors.email}}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label">Phone number <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control{{#errors.phone}} is-invalid{{/errors.phone}}" id="phone" name="phone"
+                                       value="{{student.phone}}" required maxlength="25" inputmode="tel" autocomplete="tel"
+                                       pattern="\+?[0-9\(][0-9\s\-\(\)]*" aria-describedby="phoneHelp phoneError">
+                                <div id="phoneHelp" class="form-text">7–15 digits, e.g. +60 12-345 6789 or 03-4145 0123.</div>
+                                <div id="phoneError" class="invalid-feedback">{{#errors.phone}}{{errors.phone}}{{/errors.phone}}{{^errors.phone}}Enter a valid phone number (digits, spaces, dashes, optional +).{{/errors.phone}}</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="address" class="form-label">Address <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control{{#errors.address}} is-invalid{{/errors.address}}" id="address" name="address"
+                                       value="{{student.address}}" required minlength="5" maxlength="255" autocomplete="street-address" aria-describedby="addressError">
+                                <div id="addressError" class="invalid-feedback">{{#errors.address}}{{errors.address}}{{/errors.address}}{{^errors.address}}Enter the street address (5–255 characters).{{/errors.address}}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="city" class="form-label">City <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control{{#errors.city}} is-invalid{{/errors.city}}" id="city" name="city"
+                                       value="{{student.city}}" required minlength="2" maxlength="100" autocomplete="address-level2" aria-describedby="cityError">
+                                <div id="cityError" class="invalid-feedback">{{#errors.city}}{{errors.city}}{{/errors.city}}{{^errors.city}}Enter the city (2–100 letters).{{/errors.city}}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="stateInput" class="form-label">State <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control{{#errors.state}} is-invalid{{/errors.state}}" id="stateInput" name="state"
+                                       value="{{student.state}}" required minlength="2" maxlength="100" list="stateList" autocomplete="address-level1" aria-describedby="stateHelp stateError">
+                                <datalist id="stateList">{{#stateSuggestions}}<option value="{{.}}"></option>{{/stateSuggestions}}</datalist>
+                                <div id="stateHelp" class="form-text">Choose a suggestion or type another state/region.</div>
+                                <div id="stateError" class="invalid-feedback">{{#errors.state}}{{errors.state}}{{/errors.state}}{{^errors.state}}Enter the state (2–100 letters).{{/errors.state}}</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-univ" data-submit-once>
+                                <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>{{#isEdit}}Save changes{{/isEdit}}{{^isEdit}}Add student{{/isEdit}}
+                            </button>
+                            <a class="btn btn-outline-secondary" href="{{#isEdit}}/students/{{student.id}}{{/isEdit}}{{^isEdit}}/students{{/isEdit}}">Cancel</a>
+                            {{#isEdit}}
+                            <a class="btn btn-outline-danger ms-auto" href="/students/{{student.id}}/delete"
+                               data-delete-id="{{student.id}}" data-delete-name="{{student.name}}" data-delete-email="{{student.email}}">
+                                <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Delete student
+                            </a>
+                            {{/isEdit}}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{#isEdit}}{{> delete-modal}}{{/isEdit}}
+{{> footer}}

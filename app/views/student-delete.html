@@ -1,0 +1,29 @@
+{{> header}}
+<div class="container pt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            {{#student}}
+            <div class="card border-danger shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h1 class="h5 mb-0"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>Confirm deletion</h1>
+                </div>
+                <div class="card-body">
+                    <p>Are you sure you want to <strong>permanently delete</strong> this student record?</p>
+                    <dl class="row small">
+                        <dt class="col-4">Student ID</dt><dd class="col-8">#{{id}}</dd>
+                        <dt class="col-4">Name</dt><dd class="col-8">{{name}}</dd>
+                        <dt class="col-4">Email</dt><dd class="col-8 text-break">{{email}}</dd>
+                        <dt class="col-4">City / State</dt><dd class="col-8">{{city}}, {{state}}</dd>
+                    </dl>
+                    <div class="alert alert-warning small py-2"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>This action cannot be undone.</div>
+                    <form method="post" action="/students/{{id}}/delete" class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Yes, delete student</button>
+                        <a class="btn btn-outline-secondary" href="/students/{{id}}">Cancel</a>
+                    </form>
+                </div>
+            </div>
+            {{/student}}
+        </div>
+    </div>
+</div>
+{{> footer}}

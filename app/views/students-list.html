@@ -1,0 +1,146 @@
+{{> header}}
+<div class="container pt-4">
+    {{> flash}}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-0">Students <span class="badge rounded-pill text-bg-secondary align-middle fs-6">{{total}}</span></h1>
+            <p class="text-body-secondary small mb-0">{{#isFiltered}}Filtered results{{/isFiltered}}{{^isFiltered}}All applicant records{{/isFiltered}}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" href="{{exportUrl}}"><i class="bi bi-filetype-csv me-1" aria-hidden="true"></i>Export CSV</a>
+            <a class="btn btn-univ" href="/students/new"><i class="bi bi-person-plus-fill me-1" aria-hidden="true"></i>Add student</a>
+        </div>
+    </div>
+
+    <form class="card card-body shadow-sm mb-3 filter-bar" method="get" action="/students" role="search">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-5">
+                <label class="form-label small fw-semibold" for="q">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                    <input type="search" class="form-control" id="q" name="q" value="{{q}}" maxlength="100"
+                           placeholder="Name, email, phone, city or address">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold" for="state">State</label>
+                <select class="form-select" id="state" name="state" data-autosubmit>
+                    <option value="">All states</option>
+                    {{#stateOptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{value}}</option>{{/stateOptions}}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold" for="size">Rows per page</label>
+                <select class="form-select" id="size" name="size" data-autosubmit>
+                    {{#pageSizeOptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{value}}</option>{{/pageSizeOptions}}
+                </select>
+            </div>
+            <input type="hidden" name="sort" value="{{sort}}">
+            <input type="hidden" name="dir" value="{{dir}}">
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button class="btn btn-univ flex-fill" type="submit"><i class="bi bi-funnel-fill me-1" aria-hidden="true"></i>Apply</button>
+                {{#isFiltered}}<a class="btn btn-outline-secondary" href="/students" title="Clear filters" aria-label="Clear filters"><i class="bi bi-x-lg" aria-hidden="true"></i></a>{{/isFiltered}}
+            </div>
+        </div>
+    </form>
+
+    {{#hasStudents}}
+    <p class="small text-body-secondary mb-2">Showing <strong>{{from}}–{{to}}</strong> of <strong>{{total}}</strong> records.<span class="d-none d-md-inline"> Click a column heading to sort.</span></p>
+
+    <!-- Table layout for tablets and desktops -->
+    <div class="card shadow-sm d-none d-md-block">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 students-table">
+                <caption class="visually-hidden">Student records</caption>
+                <thead class="table-light">
+                <tr>
+                    {{#columns}}
+                    <th scope="col" aria-sort="{{ariaSort}}">
+                        <a class="sort-link{{#active}} active{{/active}}" href="{{url}}">{{label}} <i class="bi {{icon}}" aria-hidden="true"></i></a>
+                    </th>
+                    {{/columns}}
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {{#students}}
+                <tr{{#highlight}} class="table-success row-highlight"{{/highlight}}>
+                    <td class="text-body-secondary">#{{id}}</td>
+                    <th scope="row"><a class="text-decoration-none" href="/students/{{id}}">{{name}}</a></th>
+                    <td class="text-break"><a class="link-secondary text-decoration-none" href="mailto:{{email}}">{{email}}</a></td>
+                    <td class="text-nowrap">{{phone}}</td>
+                    <td>{{city}}</td>
+                    <td><span class="badge text-bg-light border">{{state}}</span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" href="/students/{{id}}" title="View {{name}}" aria-label="View {{name}}"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                        <a class="btn btn-sm btn-outline-primary" href="/students/{{id}}/edit" title="Edit {{name}}" aria-label="Edit {{name}}"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
+                        <a class="btn btn-sm btn-outline-danger" href="/students/{{id}}/delete" title="Delete {{name}}" aria-label="Delete {{name}}"
+                           data-delete-id="{{id}}" data-delete-name="{{name}}" data-delete-email="{{email}}"><i class="bi bi-trash3" aria-hidden="true"></i></a>
+                    </td>
+                </tr>
+                {{/students}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Card layout for phones -->
+    <div class="d-md-none">
+        <div class="mb-2 small d-flex flex-wrap align-items-center gap-1">
+            <span class="text-body-secondary me-1">Sort by:</span>
+            {{#columns}}<a class="badge rounded-pill text-decoration-none {{#active}}text-bg-primary{{/active}}{{^active}}text-bg-light border{{/active}}" href="{{url}}">{{label}} <i class="bi {{icon}}" aria-hidden="true"></i></a>{{/columns}}
+        </div>
+        {{#students}}
+        <div class="card shadow-sm mb-2{{#highlight}} border-success row-highlight{{/highlight}}">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <a class="fw-semibold text-decoration-none" href="/students/{{id}}">{{name}}</a>
+                        <div class="small text-body-secondary">#{{id}} · {{city}}, {{state}}</div>
+                    </div>
+                </div>
+                <div class="small mt-2 text-break"><i class="bi bi-envelope me-1" aria-hidden="true"></i>{{email}}</div>
+                <div class="small"><i class="bi bi-telephone me-1" aria-hidden="true"></i>{{phone}}</div>
+                <div class="d-flex gap-2 mt-2">
+                    <a class="btn btn-sm btn-outline-primary flex-fill" href="/students/{{id}}/edit"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</a>
+                    <a class="btn btn-sm btn-outline-danger flex-fill" href="/students/{{id}}/delete"
+                       data-delete-id="{{id}}" data-delete-name="{{name}}" data-delete-email="{{email}}"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Delete</a>
+                </div>
+            </div>
+        </div>
+        {{/students}}
+    </div>
+
+    {{#pagination}}
+    <nav class="mt-3" aria-label="Student list pages">
+        <ul class="pagination justify-content-center flex-wrap mb-0">
+            {{#prevUrl}}<li class="page-item"><a class="page-link" href="{{prevUrl}}" rel="prev"><i class="bi bi-chevron-left" aria-hidden="true"></i> Previous</a></li>{{/prevUrl}}
+            {{^prevUrl}}<li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left" aria-hidden="true"></i> Previous</span></li>{{/prevUrl}}
+            {{#pages}}
+              {{#ellipsis}}<li class="page-item disabled"><span class="page-link">…</span></li>{{/ellipsis}}
+              {{#number}}<li class="page-item{{#active}} active{{/active}}">{{#active}}<span class="page-link" aria-current="page">{{number}}</span>{{/active}}{{^active}}<a class="page-link" href="{{url}}">{{number}}</a>{{/active}}</li>{{/number}}
+            {{/pages}}
+            {{#nextUrl}}<li class="page-item"><a class="page-link" href="{{nextUrl}}" rel="next">Next <i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>{{/nextUrl}}
+            {{^nextUrl}}<li class="page-item disabled"><span class="page-link">Next <i class="bi bi-chevron-right" aria-hidden="true"></i></span></li>{{/nextUrl}}
+        </ul>
+    </nav>
+    {{/pagination}}
+    {{/hasStudents}}
+
+    {{^hasStudents}}
+    <div class="card card-body text-center py-5 shadow-sm">
+        <i class="bi bi-search display-5 text-body-tertiary mb-3" aria-hidden="true"></i>
+        {{#isFiltered}}
+        <h2 class="h5">No students match your search</h2>
+        <p class="text-body-secondary">Try a different name, email or state.</p>
+        <div><a class="btn btn-outline-secondary" href="/students">Clear filters</a></div>
+        {{/isFiltered}}
+        {{^isFiltered}}
+        <h2 class="h5">There are no student records yet</h2>
+        <div><a class="btn btn-univ" href="/students/new"><i class="bi bi-person-plus-fill me-1" aria-hidden="true"></i>Add the first student</a></div>
+        {{/isFiltered}}
+    </div>
+    {{/hasStudents}}
+</div>
+{{> delete-modal}}
+{{> footer}}
