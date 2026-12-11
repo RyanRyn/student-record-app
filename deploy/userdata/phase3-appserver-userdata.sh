@@ -20,7 +20,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 # ------------------------- EDIT BEFORE LAUNCHING -----------------------------
 # Option A (recommended): your public GitHub repository's ZIP download URL
-APP_ZIP_URL="https://github.com/YOUR-GITHUB-USERNAME/student-records-app/archive/refs/heads/main.zip"
+APP_ZIP_URL="https://github.com/RyanRyn/student-records-app/archive/refs/heads/main.zip"
 # Option B: an S3 object, e.g. s3://my-capstone-bucket/student-records-app.zip
 # (leave empty to use option A; LabRole must be allowed to read the bucket)
 APP_S3_URI=""
